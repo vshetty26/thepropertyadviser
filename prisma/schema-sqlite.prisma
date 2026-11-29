@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  description     String?
+  area            String
+  propertyType    String   // NEW_PROJECT, RESALE, RENTAL, COMMERCIAL
+  status          String   // READY, UNDER_CONSTRUCTION
+  possessionYear  Int?
+  mahaReraNumber  String?
+  
+  priceMin        Int
+  priceMax        Int?
+  
+  configurations  String   // JSON string
+  
+  amenities       String   // JSON string array
+  
+  metaTitle       String?
+  metaDescription String?
+  
+  featured        Boolean  @default(false)
+  verified        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  images          PropertyImage[]
+  floorPlans      PropertyFloorPlan[]
+  leads           Lead[]
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  url        String
+  alt        String?
+  order      Int      @default(0)
+}
+
+model PropertyFloorPlan {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  title      String
+  url        String
+}
+
+model Lead {
+  id              String   @id @default(cuid())
+  
+  name            String?
+  phone           String   @unique
+  email           String?
+  
+  budget          String?
+  areas           String?  // JSON string array
+  bhk             String?  // JSON string array
+  propertyType    String?  // NEW_PROJECT, RESALE, RENTAL, COMMERCIAL
+  purpose         String?  // BUY, RENT, INVEST
+  timeline        String?  // WITHIN_1_MONTH, WITHIN_3_MONTHS, etc
+  needsLoan       Boolean?
+  
+  source          String   // WEB_CHAT, WHATSAPP, SITE_VISIT_FORM, etc
+  score           String   // HOT, WARM, COLD
+  scoreReason     String?
+  pipelineStage   String   @default("NEW")  // NEW, CONTACTED, VISIT_BOOKED, etc
+  assignedTo      String?
+  
+  consentGiven    Boolean  @default(false)
+  consentDate     DateTime?
+  consentChannel  String?
+  consentText     String?
+  
+  deletedAt       DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastActivityAt  DateTime @default(now())
+  
+  conversations   Conversation[]
+  siteVisits      SiteVisit[]
+  notes           Note[]
+  activities      Activity[]
+  propertyId      String?
+  interestedIn    Property? @relation(fields: [propertyId], references: [id])
+}
+
+model Conversation {
+  id              String   @id @default(cuid())
+  leadId          String
+  lead            Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  channel         String   // WEB_CHAT, WHATSAPP
+  status          String   @default("ACTIVE")  // ACTIVE, AGENT_TAKEN_OVER, RESOLVED, INACTIVE
+  takenOverBy     String?
+  takenOverAt     DateTime?
+  
+  messages        Message[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Message {
+  id              String   @id @default(cuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  role            String   // USER, ASSISTANT, AGENT, SYSTEM
+  content         String
+  
+  waMessageId     String?  @unique
+  waStatus        String?
+  
+  metadata        String?  // JSON string
+  
+  createdAt       DateTime @default(now())
+}
+
+model SiteVisit {
+  id              String   @id @default(cuid())
+  leadId          String
+  lead            Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  propertyId      String?
+  propertyName    String
+  
+  preferredDate   DateTime
+  preferredSlot   String   // MORNING_10_12, AFTERNOON_12_3, EVENING_3_7
+  status          String   @default("PENDING")  // PENDING, CONFIRMED, COMPLETED, CANCELLED
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  content   String
+  authorId  String
+  
+  createdAt DateTime @default(now())
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  type      String   // LEAD_CREATED, MESSAGE_SENT, MESSAGE_RECEIVED, etc
+  description String
+  metadata  String?  // JSON string
+  
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  name          String
+  role          String   @default("AGENT")  // ADMIN, AGENT
+  
+  emailAlerts   Boolean  @default(true)
+  dailySummary  Boolean  @default(true)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model WhatsAppOptOut {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  optedOutAt DateTime @default(now())
+}
+
+model BlogPost {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  excerpt         String?
+  content         String
+  featuredImage   String?
+  author          String?
+  published       Boolean  @default(false)
+  publishedAt     DateTime?
+  
+  metaTitle       String?
+  metaDescription String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
