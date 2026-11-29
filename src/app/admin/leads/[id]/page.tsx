@@ -79,13 +79,13 @@ export default async function LeadDetailPage({
               <div>
                 <p className="text-sm text-neutral-600">Areas</p>
                 <p className="font-medium">
-                  {lead.areas.length > 0 ? lead.areas.join(", ") : "—"}
+                  {lead.areas ? (typeof lead.areas === 'string' ? (JSON.parse(lead.areas).join?.(", ") || lead.areas) : lead.areas.join(", ")) : "—"}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-neutral-600">BHK</p>
                 <p className="font-medium">
-                  {lead.bhk.length > 0 ? lead.bhk.join(", ") : "—"}
+                  {lead.bhk ? (typeof lead.bhk === 'string' ? (JSON.parse(lead.bhk).join?.(", ") || lead.bhk) : lead.bhk.join(", ")) : "—"}
                 </p>
               </div>
               <div>

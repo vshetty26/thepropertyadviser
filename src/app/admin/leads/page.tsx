@@ -84,10 +84,10 @@ export default async function AdminLeadsPage() {
                     <td className="py-3 px-4 text-sm font-mono">{lead.phone}</td>
                     <td className="py-3 px-4 text-sm">{lead.budget || "—"}</td>
                     <td className="py-3 px-4 text-sm">
-                      {lead.areas.length > 0 ? lead.areas.join(", ") : "—"}
+                      {lead.areas ? (typeof lead.areas === 'string' ? (JSON.parse(lead.areas).join?.(", ") || lead.areas) : lead.areas.join(", ")) : "—"}
                     </td>
                     <td className="py-3 px-4 text-sm">
-                      {lead.bhk.length > 0 ? lead.bhk.join(", ") : "—"}
+                      {lead.bhk ? (typeof lead.bhk === 'string' ? (JSON.parse(lead.bhk).join?.(", ") || lead.bhk) : lead.bhk.join(", ")) : "—"}
                     </td>
                     <td className="py-3 px-4 text-sm">
                       <span
